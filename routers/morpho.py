@@ -22,6 +22,7 @@ MORPHO_CHAIN_NAMES = {
     480: "World Chain",
     999: "HyperEVM",
     4217: "Tempo",
+    5042: "Arc",
     8453: "Base",
     42161: "Arbitrum",
     747474: "Katana",

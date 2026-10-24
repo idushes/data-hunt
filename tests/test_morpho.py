@@ -147,6 +147,27 @@ class MorphoParserTest(unittest.TestCase):
 
 
 class MorphoFetchTest(unittest.IsolatedAsyncioTestCase):
+    async def test_fetches_arc_positions_with_chain_metadata(self):
+        response = httpx.Response(
+            200,
+            json={"data": _payload()},
+            request=httpx.Request("POST", "https://api.morpho.org/graphql"),
+        )
+        client = AsyncMock(spec=httpx.AsyncClient)
+        client.post.return_value = response
+
+        rows = await _fetch_morpho_rows(client, WALLET, 5042)
+
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(
+            client.post.await_args.kwargs["json"]["variables"],
+            {"address": WALLET, "chainId": 5042},
+        )
+        for row in rows:
+            self.assertEqual(row["chain_id"], "5042")
+            self.assertEqual(row["chain"], "Arc")
+            self.assertIn(":5042:", row["position_id"])
+
     async def test_fetches_graphql_positions(self):
         response = httpx.Response(
             200,
