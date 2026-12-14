@@ -1,0 +1,30 @@
+# Helm values for the ingress-nginx release (chart ingress-nginx 4.15.1,
+# release "ingress-nginx", namespace "ingress-nginx").
+#
+# There is no Linode NodeBalancer in front of the cluster: the controller binds
+# ports 80/443 directly on the single LKE node, and DNS for
+# hunt.data.lisacorp.com points at that node's public IP.
+#
+# Keep these values on any future upgrade, otherwise the chart recreates a
+# LoadBalancer Service (and a paid NodeBalancer) and drops the host ports:
+#   helm --kube-context data-hunt upgrade ingress-nginx ingress-nginx/ingress-nginx \
+#     -n ingress-nginx --version 4.15.1 -f k8s/ingress-nginx-values.yaml
+#
+# If the node is recycled or replaced (LKE upgrade, pool recycle), its public IP
+# changes: update the A record for hunt.data.lisacorp.com in Cloudflare to the
+# new node's EXTERNAL-IP from `kubectl --context data-hunt get nodes -o wide`.
+controller:
+  hostPort:
+    enabled: true
+    ports:
+      http: 80
+      https: 443
+  # Only one node, so the old pod must release the host ports before the new
+  # one can start.
+  updateStrategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 0
+      maxUnavailable: 1
+  service:
+    type: ClusterIP

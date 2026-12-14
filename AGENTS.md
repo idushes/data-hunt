@@ -36,6 +36,9 @@ here because the image is pinned by digest — a restart just re-runs the same c
 
 - Manifests are in this repo under `k8s/`. `backend.yaml` holds the Deployment, Service, and
   both Ingresses; `postgres.yaml`, `redis.yaml`, and the `backup-*.yaml` pair are separate.
+- There is no load balancer: ingress-nginx binds 80/443 on the single LKE node via host
+  ports, and the Cloudflare A record points at the node's public IP. Its Helm values are in
+  `k8s/ingress-nginx-values.yaml`; if the node is replaced, update the A record.
 - Cluster access is the `data-hunt` kubectl context, namespace `data-hunt`. Always pass
   `--context data-hunt` — the machine's current context is usually a different cluster, and
   without the flag you get `namespaces "data-hunt" not found`.
